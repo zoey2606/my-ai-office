@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My AI Office — 내 사무실</title>
+<style>
+/* ── 리셋 & 변수 ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #F5F5F7;
+  --surface:   #FFFFFF;
+  --border:    rgba(0,0,0,0.07);
+  --text-1:    #1d1d1f;
+  --text-2:    #6e6e73;
+  --text-3:    #adadb8;
+  --accent:    #FF8C69;
+  --accent-2:  #B5D5F5;
+  --green:     #34c759;
+  --orange:    #ff9f0a;
+  --pink:      #FFAEC0;
+  --radius:    16px;
+  --radius-sm: 10px;
+  --shadow:    0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  /* 라이트 전용 */
+  --sticky-bg: rgba(245,245,247,.92);
+  --dot-color: rgba(0,0,0,0.03);
+  --status-idle-bg:    rgba(0,0,0,0.05);
+  --status-idle-fg:    #6e6e73;
+  --status-working-bg: rgba(255,159,10,.12);
+  --status-working-fg: #c07000;
+  --status-done-bg:    rgba(52,199,89,.12);
+  --status-done-fg:    #1a8c3a;
+  --avatar-bg: linear-gradient(135deg,#f5f5f7,#ebebed);
+  --avatar-border: rgba(0,0,0,0.08);
+  --working-border: rgba(0,0,0,0.07);
+  --working-glow: rgba(255,159,10,.06);
+  --working-card-bg: var(--surface);
+  --done-border: rgba(0,0,0,0.07);
+  --done-glow: rgba(52,199,89,.06);
+  --bubble-bg: #FFFBF0;
+  --bubble-border: rgba(255,179,71,.35);
+  --bubble-shadow: rgba(255,179,71,.15);
+  --attendee-bg: #FFF0EB;
+  --attendee-fg: var(--accent);
+  --meeting-file-link-bg: #FFF0EB;
+  --meeting-file-plain-bg: #F5F0FF;
+  --meeting-file-plain-fg: var(--text-2);
+  --ticket-bg: #FFF0EB;
+  --ticket-fg: var(--accent);
+  --meeting-num-bg: #F5F0FF;
+  --meeting-num-fg: var(--text-3);
+  --today-accent-border: rgba(255,140,105,.25);
+  --today-header-bg: linear-gradient(90deg,rgba(255,140,105,.06) 0%,transparent 100%);
+  --announcement-bg: linear-gradient(135deg,rgba(255,140,105,.08) 0%,rgba(181,213,245,.12) 100%);
+  --announcement-border: rgba(255,140,105,.20);
+  --theme-btn-bg: #FFFFFF;
+  --theme-btn-border: #E8D9D0;
+  --theme-btn-shadow: 0 1px 6px rgba(0,0,0,.08);
+}
+
+/* ── 다크 테마 오버라이드 ── */
+body.dark {
+  --bg:        #0e0e12;
+  --surface:   #1b1b22;
+  --border:    rgba(255,255,255,.08);
+  --text-1:    #e7e7ec;
+  --text-2:    #9a9aa4;
+  --text-3:    #5a5a66;
+  --accent:    #38bdf8;
+  --accent-2:  #6366f1;
+  --green:     #34d399;
+  --orange:    #fbbf24;
+  --pink:      #f472b6;
+  --shadow:    0 2px 16px rgba(0,0,0,.40);
+  --shadow-md: 0 4px 28px rgba(0,0,0,.55);
+  --sticky-bg: rgba(14,14,18,.95);
+  --dot-color: rgba(56,189,248,.04);
+  --status-idle-bg:    rgba(99,102,241,.12);
+  --status-idle-fg:    #a5b4fc;
+  --status-working-bg: rgba(251,191,36,.12);
+  --status-working-fg: #fcd34d;
+  --status-done-bg:    rgba(52,211,153,.12);
+  --status-done-fg:    #6ee7b7;
+  --avatar-bg: linear-gradient(135deg,#252530,#2a2a38);
+  --avatar-border: rgba(255,255,255,.10);
+  --working-border: rgba(255,255,255,.08);
+  --working-glow: rgba(251,191,36,.06);
+  --working-card-bg: var(--surface);
+  --done-border: rgba(255,255,255,.08);
+  --done-glow: rgba(52,211,153,.06);
+  --bubble-bg: #22222e;
+  --bubble-border: rgba(251,191,36,.30);
+  --bubble-shadow: rgba(251,191,36,.10);
+  --attendee-bg: rgba(56,189,248,.10);
+  --attendee-fg: #38bdf8;
+  --meeting-file-link-bg: rgba(56,189,248,.10);
+  --meeting-file-plain-bg: rgba(99,102,241,.10);
+  --meeting-file-plain-fg: #a5b4fc;
+  --ticket-bg: rgba(56,189,248,.10);
+  --ticket-fg: #38bdf8;
+  --meeting-num-bg: rgba(99,102,241,.12);
+  --meeting-num-fg: #a5b4fc;
+  --today-accent-border: rgba(56,189,248,.20);
+  --today-header-bg: linear-gradient(90deg,rgba(56,189,248,.06) 0%,transparent 100%);
+  --announcement-bg: linear-gradient(135deg,rgba(56,189,248,.07) 0%,rgba(99,102,241,.08) 100%);
+  --announcement-border: rgba(56,189,248,.18);
+  --theme-btn-bg: #252530;
+  --theme-btn-border: rgba(255,255,255,.12);
+  --theme-btn-shadow: 0 1px 6px rgba(0,0,0,.40);
+}
+
+body {
+  font-family: 'Nunito', ui-rounded, 'Apple SD Gothic Neo', 'Segoe UI', Pretendard, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text-1);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 귀여운 배경 도트 패턴 ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── 상단 고정 헤더 영역 ── */
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--sticky-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1.5px solid var(--border);
+}
+
+.sticky-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+}
+
+/* ── 헤더 ── */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22px 0 14px;
+  gap: 16px;
+}
+.header-left h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+.company-name {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-top: 3px;
+  font-weight: 600;
+}
+.header-right {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.clock {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.date-str {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+/* ── 실시간 뱃지 ── */
+.realtime-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  background: rgba(108,196,122,.12);
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+.realtime-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse-green 2s ease-in-out infinite;
+}
+
+/* ── 공지 배너 ── */
+.announcement {
+  background: var(--announcement-bg);
+  border: 1.5px solid var(--announcement-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.announcement::before { content: '📢'; font-size: 14px; }
+
+/* ── 테마 토글 버튼 ── */
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 200;
+  background: var(--theme-btn-bg);
+  border: 1.5px solid var(--theme-btn-border);
+  border-radius: 20px;
+  box-shadow: var(--theme-btn-shadow);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  padding: 5px 12px 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+  line-height: 1;
+  white-space: nowrap;
+}
+.theme-toggle:hover {
+  color: var(--text-1);
+  border-color: var(--accent);
+}
+.theme-toggle .toggle-icon { font-size: 14px; }
+.theme-toggle .toggle-label { font-size: 11px; letter-spacing: 0.03em; }
+
+/* ── 탭 바 ── */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-3);
+  padding: 12px 20px 10px;
+  position: relative;
+  transition: color .15s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--text-2);
+}
+
+.tab-btn.active {
+  color: var(--accent);
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 2.5px;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+}
+
+/* ── 콘텐츠 영역 ── */
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 탭 패널 ── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── 섹션 헤더 ── */
+.section-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 14px;
+}
+
+/* ══════════════════════════════════════════
+   직원 카드 + 귀여운 애니메이션
+   ══════════════════════════════════════════ */
+.crew-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+  align-items: start; /* 뒤집힌 카드 높이가 다른 행에 영향 안 주도록 */
+}
+
+/* ── 카드 기본 ── */
+.crew-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: box-shadow .2s, transform .2s, border-color .2s;
+  position: relative;
+  overflow: visible;
+}
+.crew-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ── 아바타 래퍼 ── */
+.avatar-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 12px;
+}
+
+/* ── 아바타 원 ── */
+.crew-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  border: 2px solid var(--avatar-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ──────────────────────────────────────────
+   상태별 애니메이션
+   ────────────────────────────────────────── */
+
+/* idle: 둥실둥실 bob */
+.crew-card[data-status="idle"] .crew-avatar {
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+/* working: 꼬물꼬물 wiggle */
+.crew-card[data-status="working"] .crew-avatar {
+  animation: wiggle 0.6s ease-in-out infinite;
+}
+
+/* done: 폴짝 bounce (한 번, iteration-count를 JS로 재시작) */
+.crew-card[data-status="done"] .crew-avatar {
+  animation: bounce-pop 0.6s cubic-bezier(.36,.07,.19,.97) forwards;
+}
+
+/* ── 카드 상태별 스타일 (테두리 통일 — 상태 구분은 뱃지만) ── */
+.crew-card[data-status="working"] {
+  box-shadow: 0 2px 12px rgba(255,159,10,.08), var(--shadow);
+}
+.crew-card[data-status="done"] {
+  box-shadow: 0 2px 12px rgba(52,199,89,.07), var(--shadow);
+}
+
+/* ── 말풍선 (working 전용) ── */
+.thought-bubble {
+  display: none;
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bubble-bg);
+  border: 1.5px solid var(--bubble-border);
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: 0 2px 8px var(--bubble-shadow);
+}
+.thought-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--bubble-border);
+}
+.thought-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid var(--bubble-bg);
+  z-index: 1;
+}
+.crew-card[data-status="working"] .thought-bubble {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ── 점 애니메이션 ── */
+.dot-anim span {
+  display: inline-block;
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+.dot-anim span:nth-child(2) { animation-delay: .2s; }
+.dot-anim span:nth-child(3) { animation-delay: .4s; }
+
+/* ── 완료 반짝이 ── */
+.sparkle {
+  display: none;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  font-size: 16px;
+  z-index: 5;
+}
+.crew-card[data-status="done"] .sparkle {
+  display: block;
+  animation: sparkle-pop 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* ── 이름·역할 ── */
+.crew-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-1);
+  margin-bottom: 1px;
+}
+.crew-role {
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.crew-personality {
+  font-size: 11px;
+  color: var(--text-3);
+  line-height: 1.5;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+/* ── 상태 뱃지 ── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.status-idle    { background: var(--status-idle-bg);    color: var(--status-idle-fg); }
+.status-working { background: var(--status-working-bg); color: var(--status-working-fg); }
+.status-done    { background: var(--status-done-bg);    color: var(--status-done-fg); }
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.status-idle    .status-dot { background: #C4B5D4; }
+.status-working .status-dot {
+  background: var(--orange);
+  animation: pulse-orange 1.2s ease-in-out infinite;
+}
+.status-done .status-dot { background: var(--green); }
+
+.crew-task {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-2);
+  font-style: italic;
+  line-height: 1.4;
+  min-height: 16px;
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════
+   키프레임 애니메이션
+   ══════════════════════════════════════════ */
+
+/* 둥실둥실 (idle) */
+@keyframes bob {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-5px); }
+}
+
+/* 꼬물꼬물 (working) */
+@keyframes wiggle {
+  0%   { transform: rotate(0deg); }
+  20%  { transform: rotate(-4deg); }
+  40%  { transform: rotate(4deg); }
+  60%  { transform: rotate(-3deg); }
+  80%  { transform: rotate(3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* 폴짝 (done) */
+@keyframes bounce-pop {
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(-12px) scale(1.1); }
+  55%  { transform: translateY(0) scale(0.95); }
+  75%  { transform: translateY(-5px) scale(1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* 반짝이 팝 */
+@keyframes sparkle-pop {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+  60%  { transform: scale(1.3) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* 점 통통 */
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40%           { transform: translateY(-4px); }
+}
+
+/* 초록 pulse */
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .5; transform: scale(0.85); }
+}
+
+/* 주황 pulse */
+@keyframes pulse-orange {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .4; }
+}
+
+/* ── 활동 로그 ── */
+.log-list {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.log-empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.log-actor {
+  font-weight: 700;
+  color: var(--text-1);
+  font-size: 12px;
+}
+.log-date {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 1px;
+  font-weight: 600;
+}
+.log-action { color: var(--text-2); line-height: 1.4; font-weight: 600; font-size: 13px; }
+.log-status {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+}
+.log-status-done  { color: var(--green); }
+.log-status-idle  { color: var(--text-3); }
+
+/* ── 회의실 ── */
+.meeting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.meeting-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.meeting-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.meeting-topic {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-1);
+  line-height: 1.3;
+}
+
+.meeting-meta {
+  font-size: 11px;
+  color: var(--text-3);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.meeting-attendees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.attendee-tag {
+  font-size: 11px;
+  background: var(--attendee-bg);
+  color: var(--attendee-fg);
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.meeting-summary {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.meeting-decisions { margin-top: 8px; }
+
+.meeting-decisions-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+
+.meeting-decisions ul { list-style: none; padding: 0; margin: 0; }
+
+.meeting-decisions ul li {
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 2px 0 2px 16px;
+  position: relative;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.meeting-decisions ul li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.meeting-files {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meeting-file-link {
+  font-size: 11px;
+  color: var(--attendee-fg);
+  text-decoration: none;
+  background: var(--meeting-file-link-bg);
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.meeting-file-link:hover { text-decoration: underline; }
+
+.meeting-file-plain {
+  font-size: 11px;
+  color: var(--meeting-file-plain-fg);
+  background: var(--meeting-file-plain-bg);
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.meeting-empty {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+/* ── 티켓 번호 배지 ── */
+.ticket-num {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--ticket-fg);
+  background: var(--ticket-bg);
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── 날짜 봉투 (접힘/펼침) ── */
+.envelope-wrap {
+  margin-bottom: 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.envelope-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  color: var(--text-2);
+  transition: background .1s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-weight: 600;
+}
+.envelope-header:hover { background: var(--bg); }
+
+.envelope-icon { font-size: 14px; }
+
+.envelope-date {
+  font-weight: 800;
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.envelope-count {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+.envelope-arrow {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-3);
+  transition: transform .2s;
+}
+.envelope-arrow.open { transform: rotate(90deg); }
+
+.envelope-body {
+  display: none;
+  border-top: 1.5px solid var(--border);
+}
+.envelope-body.open { display: block; }
+
+/* ── 오늘 날짜 섹션 ── */
+.today-section {
+  background: var(--surface);
+  border: 1.5px solid var(--today-accent-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+}
+
+.today-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 13px;
+  background: var(--today-header-bg);
+}
+
+.today-label {
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.today-date {
+  font-size: 12px;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+/* ── log-item 내 티켓번호 컬럼 ── */
+.log-item {
+  display: grid;
+  grid-template-columns: 52px 80px 1fr 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 13px;
+  transition: background .1s;
+}
+.log-item:last-child { border-bottom: none; }
+.log-item:hover { background: var(--bg); }
+
+/* ── 회의록 번호 ── */
+.meeting-num {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--meeting-num-fg);
+  background: var(--meeting-num-bg);
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-right: 6px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── 갱신 힌트 ── */
+.update-hint {
+  font-size: 11px;
+  color: var(--text-3);
+  text-align: right;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════
+   사원증 flip 시스템
+   ══════════════════════════════════════════ */
+
+/* 카드 전체를 flip container로 */
+.crew-card {
+  cursor: pointer;
+}
+
+/* 앞면/뒷면 공통 레이어 */
+.card-face {
+  transition: opacity .28s ease, transform .28s ease;
+  will-change: opacity, transform;
+}
+
+/* 뒷면: 기본 숨김 */
+.card-back {
+  display: none;
+}
+
+/* 뒤집힌 상태 — 앞면 숨기기 */
+.crew-card.flipped .card-front {
+  display: none;
+}
+
+/* 뒤집힌 상태 — 뒷면 표시 */
+.crew-card.flipped .card-back {
+  display: block;
+}
+
+/* ── 사원증 뒷면 레이아웃 ── */
+.badge-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.badge-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  border: 1.5px solid var(--avatar-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.badge-name-block .badge-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+
+.badge-name-block .badge-role {
+  font-size: 11px;
+  color: var(--text-2);
+  font-weight: 600;
+  margin-top: 1px;
+}
+
+/* 사원증 구분선 */
+.badge-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 0;
+}
+
+/* 사원증 필드 */
+.badge-field {
+  margin-bottom: 8px;
+}
+
+.badge-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 2px;
+}
+
+.badge-value {
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 명대사: 인용부호 스타일 */
+.badge-catchphrase {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 4px 0 4px 10px;
+  border-left: 2.5px solid var(--accent);
+  margin: 4px 0 8px;
+}
+
+/* 빈 프로필 안내 */
+.badge-empty-hint {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 600;
+  line-height: 1.55;
+  text-align: center;
+  padding: 12px 4px 4px;
+}
+
+/* 뒤로 버튼 */
+.badge-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  transition: color .15s;
+  width: 100%;
+  text-align: left;
+}
+.badge-back-btn:hover { color: var(--text-2); }
+
+/* ── 푸터 ── */
+.footer {
+  margin-top: 60px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-3);
+  line-height: 1.8;
+  font-weight: 600;
+}
+.footer a {
+  color: var(--text-3);
+  text-decoration: none;
+}
+.footer a:hover { color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<!-- ── 테마 토글 버튼 ── -->
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="테마 전환">
+  <span class="toggle-icon" id="themeIcon">🌙</span>
+  <span class="toggle-label" id="themeLabel">다크</span>
+</button>
+
+<!-- ── 상단 고정 영역 (헤더 + 공지 + 탭바) ── -->
+<div class="sticky-top">
+  <div class="sticky-inner">
+
+    <!-- 헤더 -->
+    <div class="header">
+      <div class="header-left">
+        <h1>🏠 내 사무실</h1>
+        <div class="company-name" id="companyName">— 로딩 중 —</div>
+      </div>
+      <div class="header-right">
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="date-str" id="dateStr">—</div>
+        <div class="realtime-badge"><span class="realtime-dot"></span>실시간</div>
+      </div>
+    </div>
+
+    <!-- 공지 -->
+    <div class="announcement" id="announcement">로딩 중...</div>
+
+    <!-- 탭 바 -->
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true"  data-tab="team"    id="tab-team">👥 팀원</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="meeting" id="tab-meeting">🗂 회의실</button>
+      <button class="tab-btn"        role="tab" aria-selected="false" data-tab="log"     id="tab-log">📋 활동 로그</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 콘텐츠 영역 ── -->
+<div class="wrap">
+
+  <!-- 팀원 탭 -->
+  <div class="tab-panel active" id="panel-team" role="tabpanel" aria-labelledby="tab-team">
+    <div class="crew-grid" id="crewGrid">
+      <div style="color:var(--text-3);font-size:13px;padding:20px;font-weight:600;">로딩 중...</div>
+    </div>
+  </div>
+
+  <!-- 회의실 탭 -->
+  <div class="tab-panel" id="panel-meeting" role="tabpanel" aria-labelledby="tab-meeting">
+    <div id="meetingList"></div>
+  </div>
+
+  <!-- 활동 로그 탭 -->
+  <div class="tab-panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+    <div class="update-hint">🟢 4초마다 자동 갱신 중</div>
+    <div style="font-size:11px;color:var(--text-3);font-weight:600;text-align:right;margin-bottom:6px;letter-spacing:0.02em;">최신순</div>
+    <div class="log-list" id="logList">
+      <div class="log-empty">아직 활동 기록이 없어요. 팀에게 일을 시켜보세요!</div>
+    </div>
+  </div>
+
+  <!-- 푸터 -->
+  <div class="footer">
+    🌅 powered by <a href="https://noule-home.vercel.app" target="_blank">NOULE</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.threads.com/@noule_ai" target="_blank">@noule_ai</a>
+    <br>
+    데이터를 바꾸려면 <code>office-data.js</code>의 객체를 편집하세요 (Claude에게 부탁하면 됩니다)
+  </div>
+
+</div>
+
+<script src="office-data.js"></script>
+<script>
+/* OFFICE_DATA는 office-data.js에서 로드됩니다 (분리된 데이터 파일)
+   데이터 수정 시 office-data.js 파일만 편집하세요. */
+
+/* ── 테마 토글 ── */
+(function () {
+  var THEME_KEY = 'myoffice_theme';
+  var body = document.body;
+  var btn  = document.getElementById('themeToggle');
+  var icon = document.getElementById('themeIcon');
+  var lbl  = document.getElementById('themeLabel');
+
+  function applyTheme(dark) {
+    if (dark) {
+      body.classList.add('dark');
+      icon.textContent = '☀️';
+      lbl.textContent  = '라이트';
+    } else {
+      body.classList.remove('dark');
+      icon.textContent = '🌙';
+      lbl.textContent  = '다크';
+    }
+  }
+
+  /* 저장된 테마 복원 */
+  var saved = localStorage.getItem(THEME_KEY);
+  applyTheme(saved === 'dark');
+
+  btn.addEventListener('click', function () {
+    var isDark = body.classList.contains('dark');
+    applyTheme(!isDark);
+    localStorage.setItem(THEME_KEY, !isDark ? 'dark' : 'light');
+  });
+}());
+
+/* ── 자동 갱신: 현재 탭을 localStorage에 저장해 새로고침 후 유지 ── */
+(function () {
+  var STORAGE_KEY = 'myoffice_active_tab';
+  var SCROLL_KEY  = 'myoffice_scroll_top';
+
+  /* 저장된 탭 복원 */
+  var savedTab = localStorage.getItem(STORAGE_KEY) || 'team';
+  var tabs   = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.tab-panel');
+
+  function activateTab(target) {
+    tabs.forEach(function (t) {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    panels.forEach(function (p) { p.classList.remove('active'); });
+    var btn = document.querySelector('.tab-btn[data-tab="' + target + '"]');
+    var panel = document.getElementById('panel-' + target);
+    if (btn)   { btn.classList.add('active'); btn.setAttribute('aria-selected', 'true'); }
+    if (panel) { panel.classList.add('active'); }
+    localStorage.setItem(STORAGE_KEY, target);
+  }
+
+  /* 초기 탭 복원 */
+  activateTab(savedTab);
+
+  /* 탭 클릭 이벤트 */
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activateTab(btn.dataset.tab);
+    });
+  });
+
+  /* 스크롤 위치 복원 */
+  var savedScroll = parseInt(localStorage.getItem(SCROLL_KEY) || '0', 10);
+  window.scrollTo(0, savedScroll);
+
+  /* 스크롤 위치 저장 (페이지 언로드 직전) */
+  window.addEventListener('beforeunload', function () {
+    localStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    /* myoffice_flipped는 클릭 시점에 이미 저장되므로 별도 저장 불필요 */
+  });
+
+  /* 4초마다 자동 새로고침 — flip 상태는 localStorage에 유지되므로 별도 처리 불필요 */
+  setInterval(function () {
+    localStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    location.reload();
+  }, 4000);
+}());
+
+/* ── 시계 ── */
+function tick() {
+  var now = new Date();
+  var h = String(now.getHours()).padStart(2,'0');
+  var m = String(now.getMinutes()).padStart(2,'0');
+  var s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = h + ':' + m + ':' + s;
+
+  var days = ['일','월','화','수','목','금','토'];
+  var d = now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 (' + days[now.getDay()] + ')';
+  document.getElementById('dateStr').textContent = d;
+}
+setInterval(tick, 1000);
+tick();
+
+/* ── 데이터 렌더 ── */
+function render() {
+  var d = OFFICE_DATA;
+
+  /* 회사명 */
+  document.getElementById('companyName').textContent = d.company || '내 회사';
+
+  /* 공지 */
+  document.getElementById('announcement').textContent = d.announcement || '';
+
+  /* 직원 카드 */
+  var grid = document.getElementById('crewGrid');
+  if (!d.employees || d.employees.length === 0) {
+    grid.innerHTML = '<div style="color:var(--text-3);font-size:13px;padding:20px;font-weight:600;">직원이 없습니다.</div>';
+  } else {
+    var flippedId = localStorage.getItem('myoffice_flipped') || '';
+
+    grid.innerHTML = d.employees.map(function (emp) {
+      var status = emp.status || 'idle';
+      var statusClass = { idle: 'status-idle', working: 'status-working', done: 'status-done' }[status] || 'status-idle';
+      var statusLabel = { idle: '대기 중', working: '작업 중', done: '완료' }[status] || '대기 중';
+      var isFlipped = (emp.id === flippedId);
+
+      /* 말풍선 (working 전용) */
+      var bubbleHtml = '<div class="thought-bubble">⌨️ <span class="dot-anim"><span>.</span><span>.</span><span>.</span></span></div>';
+
+      /* 반짝이 (done 전용) */
+      var sparkleHtml = '<div class="sparkle">✨</div>';
+
+      /* ── 앞면 ── */
+      var frontHtml = '<div class="card-face card-front">' +
+        '<div class="avatar-wrap">' +
+          bubbleHtml +
+          '<div class="crew-avatar">' + (emp.emoji || '🤖') + '</div>' +
+          sparkleHtml +
+        '</div>' +
+        '<div class="crew-name">' + emp.name + '</div>' +
+        '<div class="crew-role">' + emp.role + '</div>' +
+        '<div class="crew-personality">' + (emp.personality || '') + '</div>' +
+        '<span class="status-badge ' + statusClass + '">' +
+          '<span class="status-dot"></span>' + statusLabel +
+        '</span>' +
+        '<div class="crew-task">' + (emp.task || '') + '</div>' +
+      '</div>';
+
+      /* ── 뒷면 (사원증) ── */
+      var hasAny = emp.specialty || emp.catchphrase || emp.hireDate || emp.funFact;
+      var backBody = '';
+      if (!hasAny) {
+        backBody = '<div class="badge-empty-hint">아직 프로필이 없어요<br>office-data.js에 채워보세요</div>';
+      } else {
+        if (emp.catchphrase) {
+          backBody += '<div class="badge-catchphrase">' + emp.catchphrase + '</div>';
+        }
+        if (emp.specialty) {
+          backBody += '<div class="badge-field">' +
+            '<div class="badge-label">특기</div>' +
+            '<div class="badge-value">' + emp.specialty + '</div>' +
+          '</div>';
+        }
+        if (emp.hireDate) {
+          backBody += '<div class="badge-field">' +
+            '<div class="badge-label">입사일</div>' +
+            '<div class="badge-value">' + emp.hireDate + '</div>' +
+          '</div>';
+        }
+        if (emp.funFact) {
+          backBody += '<div class="badge-field">' +
+            '<div class="badge-label">재미난 사실</div>' +
+            '<div class="badge-value">' + emp.funFact + '</div>' +
+          '</div>';
+        }
+      }
+
+      var backHtml = '<div class="card-face card-back">' +
+        '<div class="badge-header">' +
+          '<div class="badge-avatar">' + (emp.emoji || '🤖') + '</div>' +
+          '<div class="badge-name-block">' +
+            '<div class="badge-name">' + emp.name + '</div>' +
+            '<div class="badge-role">' + emp.role + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="badge-divider"></div>' +
+        backBody +
+        '<button class="badge-back-btn" type="button" aria-label="앞면으로 돌아가기">← 돌아가기</button>' +
+      '</div>';
+
+      return '<div class="crew-card' + (isFlipped ? ' flipped' : '') + '" data-status="' + status + '" data-emp-id="' + emp.id + '">' +
+        frontHtml + backHtml +
+      '</div>';
+    }).join('');
+
+    /* ── flip 이벤트 위임 ── */
+    grid.addEventListener('click', function (e) {
+      /* 뒤로가기 버튼 클릭 → 앞면 복귀 */
+      if (e.target.classList.contains('badge-back-btn')) {
+        e.stopPropagation();
+        var card = e.target.closest('.crew-card');
+        if (card) {
+          card.classList.remove('flipped');
+          localStorage.removeItem('myoffice_flipped');
+        }
+        return;
+      }
+      /* 카드 빈 영역 클릭 → flip 토글 */
+      var card = e.target.closest('.crew-card');
+      if (!card) return;
+      /* 상태 뱃지·말풍선 클릭은 flip과 자연스럽게 공존 (토글) */
+      card.classList.toggle('flipped');
+      var empId = card.dataset.empId || '';
+      if (card.classList.contains('flipped')) {
+        localStorage.setItem('myoffice_flipped', empId);
+      } else {
+        localStorage.removeItem('myoffice_flipped');
+      }
+    });
+  }
+
+  /* 회의실 */
+  var meetingList = document.getElementById('meetingList');
+  if (!d.meetings || d.meetings.length === 0) {
+    meetingList.innerHTML = '<div class="meeting-empty">아직 회의 기록이 없어요. "회의해줘"라고 해보세요.</div>';
+  } else {
+    var meetings = d.meetings;
+    var meetingsHtml = '<div class="meeting-list">' + meetings.slice().reverse().map(function (m, revIdx) {
+      var origIdx = meetings.indexOf(m);
+      var meetNum = origIdx + 1;
+
+      var attendeesHtml = (m.attendees || []).map(function (a) {
+        return '<span class="attendee-tag">' + a + '</span>';
+      }).join('');
+
+      var decisionsHtml = (m.decisions || []).length > 0
+        ? '<div class="meeting-decisions"><div class="meeting-decisions-label">결정사항</div><ul>' +
+          m.decisions.map(function (dec) { return '<li>' + dec + '</li>'; }).join('') +
+          '</ul></div>'
+        : '';
+
+      var filesHtml = (m.files || []).length > 0
+        ? '<div class="meeting-files">' + m.files.map(function (f) {
+            if (f.path) return '<a class="meeting-file-link" href="' + f.path + '">' + (f.name || f.path) + '</a>';
+            return '<span class="meeting-file-plain">' + (f.name || '') + '</span>';
+          }).join('') + '</div>'
+        : '';
+
+      return '<div class="meeting-card">' +
+        '<div class="meeting-header">' +
+          '<div class="meeting-topic">' +
+            '<span class="meeting-num">회의록 #' + meetNum + '</span>' +
+            (m.topic || '(안건 없음)') +
+          '</div>' +
+          '<div class="meeting-meta">' + (m.date || '') + ' ' + (m.time || '') + '</div>' +
+        '</div>' +
+        '<div class="meeting-attendees">' + attendeesHtml + '</div>' +
+        '<div class="meeting-summary">' + (m.summary || '') + '</div>' +
+        decisionsHtml + filesHtml +
+        '</div>';
+    }).join('') + '</div>';
+    meetingList.innerHTML = meetingsHtml;
+  }
+
+  /* 활동 로그 */
+  var logList = document.getElementById('logList');
+  if (!d.activity_log || d.activity_log.length === 0) {
+    logList.innerHTML = '<div class="log-empty">아직 활동 기록이 없어요. 팀에게 일을 시켜보세요!</div>';
+  } else {
+    var logs = d.activity_log;
+    var allDates = logs.map(function (l) { return l.date || ''; }).filter(Boolean);
+    var todayDate = allDates.length > 0 ? allDates.reduce(function (a, b) { return a > b ? a : b; }) : '';
+
+    var dateMap = {};
+    var dateOrder = [];
+    logs.forEach(function (log, idx) {
+      var ticketNum = String(idx + 1).padStart(3, '0');
+      var key = log.date || '';
+      if (!dateMap[key]) { dateMap[key] = []; dateOrder.push(key); }
+      dateMap[key].push({ log: log, ticketNum: ticketNum });
+    });
+
+    dateOrder.sort(function (a, b) { return b > a ? 1 : -1; });
+
+    function renderLogItem(log, ticketNum) {
+      var statusClass = log.status === 'done' ? 'log-status-done' : 'log-status-idle';
+      var statusText  = log.status === 'done' ? '완료' : (log.status || '');
+      var emp = (d.employees || []).find(function (e) { return e.id === log.actor; });
+      var actorName = emp ? emp.name : (log.actor || '—');
+      return '<div class="log-item">' +
+        '<span class="ticket-num">#' + ticketNum + '</span>' +
+        '<div>' +
+          '<div class="log-actor">' + actorName + '</div>' +
+          '<div class="log-date">' + (log.time || '') + '</div>' +
+        '</div>' +
+        '<div class="log-action">' + (log.action || '') + '</div>' +
+        '<div class="log-status ' + statusClass + '">' + statusText + '</div>' +
+        '</div>';
+    }
+
+    var html = '';
+    dateOrder.forEach(function (dateKey, di) {
+      var items = dateMap[dateKey];
+      var itemsSorted = items.slice().reverse();
+      var count = items.length;
+
+      if (dateKey === todayDate) {
+        html += '<div class="today-section">' +
+          '<div class="today-header">' +
+            '<span class="today-label">오늘</span>' +
+            '<span class="today-date">' + dateKey + ' · ' + count + '건</span>' +
+          '</div>' +
+          itemsSorted.map(function (it) { return renderLogItem(it.log, it.ticketNum); }).join('') +
+          '</div>';
+      } else {
+        var envId = 'env-' + di;
+        html += '<div class="envelope-wrap">' +
+          '<button class="envelope-header" onclick="(function(btn){' +
+            'var body=btn.nextElementSibling;var arrow=btn.querySelector(\'.envelope-arrow\');' +
+            'var open=body.classList.contains(\'open\');' +
+            'body.classList.toggle(\'open\',!open);arrow.classList.toggle(\'open\',!open);' +
+          '})(this)" type="button">' +
+            '<span class="envelope-icon">📩</span>' +
+            '<span class="envelope-date">' + dateKey + '</span>' +
+            '<span class="envelope-count">· ' + count + '건</span>' +
+            '<span class="envelope-arrow">▶</span>' +
+          '</button>' +
+          '<div class="envelope-body">' +
+            itemsSorted.map(function (it) { return renderLogItem(it.log, it.ticketNum); }).join('') +
+          '</div>' +
+          '</div>';
+      }
+    });
+
+    logList.innerHTML = html;
+  }
+}
+
+render();
+</script>
+</body>
+</html>
